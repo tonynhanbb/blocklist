@@ -1,0 +1,4 @@
+node_modules/
+configuration.build.json
+*.new
+.DS_Store

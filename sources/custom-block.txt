@@ -1,0 +1,4 @@
+! Custom domains to block (Adblock DNS syntax)
+! Examples:
+! ||ads.example.com^
+! ||tracker.example.net^

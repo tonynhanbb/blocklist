@@ -1,0 +1,28 @@
+{
+  "name": "Tony DNS Blocklist",
+  "description": "Custom DNS blocklist compiled for AdGuard Home with @adguard/hostlist-compiler",
+  "homepage": "https://github.com/tonynhanbb/blocklist",
+  "license": "MIT",
+  "version": "1.0.0",
+  "sources": [
+    {
+      "name": "Custom Blocklist",
+      "source": "sources/custom-block.txt",
+      "type": "adblock"
+    },
+    {
+      "name": "Custom Allowlist",
+      "source": "sources/custom-allow.txt",
+      "type": "adblock"
+    }
+  ],
+  "transformations": [
+    "RemoveComments",
+    "Compress",
+    "Validate",
+    "Deduplicate",
+    "RemoveEmptyLines",
+    "TrimLines",
+    "InsertFinalNewLine"
+  ]
+}

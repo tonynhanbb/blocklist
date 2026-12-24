@@ -1,0 +1,3 @@
+! Custom domains to allow / whitelist (Adblock DNS syntax)
+! Examples:
+! @@||good.example.com^

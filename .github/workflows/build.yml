@@ -1,0 +1,59 @@
+name: Build DNS Filter
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "configuration.json"
+      - "sources/**"
+      - ".github/workflows/build.yml"
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Compile filter with @adguard/hostlist-compiler
+        run: |
+          jq --arg ver "1.0.${{ github.run_number }}" '.version = $ver' configuration.json > configuration.build.json
+          npx --yes @adguard/hostlist-compiler -c configuration.build.json -o filter.txt.new
+          rm -f configuration.build.json
+
+          # Compare rules ignoring metadata header lines (! Version, ! Last modified, ! Checksum)
+          strip_meta() {
+            grep -vE '^! (Version|Last modified|Checksum):' "$1" || true
+          }
+
+          if [ -f filter.txt ] && diff -q <(strip_meta filter.txt) <(strip_meta filter.txt.new) >/dev/null 2>&1; then
+            echo "No rule changes detected; keeping existing filter.txt"
+            rm -f filter.txt.new
+          else
+            mv filter.txt.new filter.txt
+            echo "Updated filter.txt"
+          fi
+
+      - name: Commit and push filter.txt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet filter.txt 2>/dev/null || [ -n "$(git status --porcelain filter.txt)" ]; then
+            git add filter.txt
+            git commit -m "chore: update filter.txt (v1.0.${{ github.run_number }})"
+            git push
+          else
+            echo "Nothing to commit."
+          fi
