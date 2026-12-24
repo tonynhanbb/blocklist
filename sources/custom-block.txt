@@ -6,6 +6,7 @@
 ||ddos-guard.net^
 ||timeweb.ru^
 ||flokinet.is^
+||92.255.^
 ||ru^
 ||ir^
 ||hoster.by^
