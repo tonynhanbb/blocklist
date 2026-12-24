@@ -4,6 +4,7 @@
 ! ||tracker.example.net^
 
 ||ddos-guard.net^
+||timeweb.ru^
 ||ru^
 ||ir^
 ||hoster.by^
