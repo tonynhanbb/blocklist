@@ -33,6 +33,51 @@ jobs:
           npx --yes @adguard/hostlist-compiler -c configuration.build.json -o filter.txt.new
           rm -f configuration.build.json
 
+          # Aggregate 10 or more distinct /24 rules under the same /16.
+          # Keep the original AdGuard rule syntax; do not modify sources.
+          node <<'NODE'
+          const fs = require('node:fs');
+          function aggregateRules(content, threshold) {
+            const group = new Map();
+            const parent = new Set();
+            const match24 = /^\|\|((?:\d{1,3}\.)\d{1,3})\.(\d{1,3})\.\^\r?$/;
+            const match16 = /^\|\|((?:\d{1,3}\.)\d{1,3})\.\^\r?$/;
+            const valid = (prefix, last) => [...prefix.split('.'), ...(last === undefined ? [] : [last])].every(octet => /^(0|[1-9]\d{0,2})$/.test(octet) && Number(octet) <= 255);
+            const lines = content.split('\n');
+            for (const line of lines) {
+              const a = match24.exec(line);
+              if (a && valid(a[1], a[2])) {
+                if (!group.has(a[1])) group.set(a[1], new Set());
+                group.get(a[1]).add(a[2]);
+              }
+              const b = match16.exec(line);
+              if (b && valid(b[1])) parent.add(b[1]);
+            }
+            const promote = new Set([...group].filter(([prefix, children]) => !parent.has(prefix) && children.size >= threshold).map(([prefix]) => prefix));
+            const emitted = new Set();
+            let removed = 0;
+            const output = lines.flatMap(line => {
+              const a = match24.exec(line);
+              if (!a || !valid(a[1], a[2])) return [line];
+              const prefix = a[1];
+              if (parent.has(prefix)) { removed++; return []; }
+              if (!promote.has(prefix)) return [line];
+              removed++;
+              if (emitted.has(prefix)) return [];
+              emitted.add(prefix);
+              return [`||${prefix}.^${line.endsWith('\r') ? '\r' : ''}`];
+            }).join('\n');
+            return { output, promoted: [...promote], removed };
+          }
+          const file = 'filter.txt.new';
+          const input = fs.readFileSync(file, 'utf8');
+          const threshold = 10;
+          const result = aggregateRules(input, threshold);
+          if (result.output !== input) fs.writeFileSync(file, result.output, 'utf8');
+          console.log('Aggregated /16 groups:', result.promoted.length ? result.promoted.join(', ') : 'none');
+          console.log('Removed redundant /24 rules:', result.removed);
+          NODE
+
           # Compare rules ignoring metadata header lines (! Version, ! Last modified, ! Checksum)
           strip_meta() {
             grep -vE '^! (Version|Last modified|Checksum):' "$1" || true
