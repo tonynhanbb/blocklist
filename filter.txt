@@ -1,10 +1,10 @@
 !
 ! Title: Tony DNS Blocklist
 ! Description: Custom DNS blocklist compiled for AdGuard Home with @adguard/hostlist-compiler
-! Version: 1.0.103
+! Version: 1.0.105
 ! Homepage: https://github.com/tonynhanbb/blocklist
 ! License: MIT
-! Last modified: 2027-01-02T05:03:47.894Z
+! Last modified: 2027-01-02T06:04:06.466Z
 !
 ! Compiled by @adguard/hostlist-compiler v2.1.1
 !
@@ -2109,3 +2109,20 @@
 ||188.64.171.^
 ||193.109.79.^
 ||195.122.253.^
+||5.159.97.^
+||45.150.36.^
+||62.76.189.^
+||62.182.159.^
+||85.142.151.^
+||91.206.15.^
+||91.230.208.^
+||94.247.62.^
+||95.78.127.^
+||134.0.112.^
+||137.22.151.^
+||144.206.128.^
+||185.170.10.^
+||185.251.89.^
+||193.169.179.^
+||201.220.206.^
+||212.48.234.^
